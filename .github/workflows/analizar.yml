@@ -18,7 +18,24 @@ jobs:
           python-version: '3.11'
 
       - name: Instalar dependencias
-        run: pip install pefile
+        run: python -m pip install --upgrade pip && pip install pefile
 
       - name: Ejecutar análisis de ejecutables
-        run: python analizar_btc.py
+        run: |
+          if [ -f "analizar_btc.py" ]; then
+            python analizar_btc.py | tee reporte_forense.txt
+            echo "### Resultados del Análisis Forense PE" >> $GITHUB_STEP_SUMMARY
+            echo '```text' >> $GITHUB_STEP_SUMMARY
+            cat reporte_forense.txt >> $GITHUB_STEP_SUMMARY
+            echo '```' >> $GITHUB_STEP_SUMMARY
+          else
+            echo "[!] Falta el archivo analizar_btc.py en la raíz del repositorio."
+          fi
+
+      - name: Guardar reporte como artefacto
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reporte-forense-pe
+          path: reporte_forense.txt
+          if-no-files-found: ignore
