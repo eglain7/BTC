@@ -2,6 +2,7 @@ import glob
 import hashlib
 import re
 from datetime import datetime, timezone
+
 import pefile
 
 
@@ -10,7 +11,7 @@ def extraer_cadenas(datos: bytes, min_len: int = 5) -> list[str]:
     return [m.group(0).decode("ascii", errors="ignore") for m in patron.finditer(datos)]
 
 
-def analizar_binario(ruta: str):
+def analizar_binario(ruta: str) -> None:
     with open(ruta, "rb") as f:
         datos = f.read()
 
@@ -59,9 +60,9 @@ def analizar_binario(ruta: str):
 
 
 if __name__ == "__main__":
-    ejecutables = glob.glob("**/*.exe", recursive=True)
+    ejecutables = sorted(glob.glob("**/*.exe", recursive=True))
     if not ejecutables:
-        print("[!] No se encontró ningún archivo .exe en el repositorio.")
+        print("[!] No se encontro ningun archivo .exe en el repositorio.")
     else:
         for exe in ejecutables:
             analizar_binario(exe)
